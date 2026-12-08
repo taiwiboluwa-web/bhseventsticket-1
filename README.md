@@ -34,6 +34,7 @@ Open http://localhost:3000.
 
 | Variable | Purpose |
 |---|---|
+| `DATABASE_URL` | Server-only Neon Postgres connection string for the staged migration |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable/anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only elevated Supabase access; never expose to the browser |
@@ -105,9 +106,9 @@ The `event-media` bucket is created by migration and is public for event banner 
 
 ### Scheduled jobs
 
-`vercel.json` schedules `/api/cron/settlement` every minute. Set `CRON_SECRET` in the deployment environment. The endpoint expires abandoned checkout reservations, releases organiser earnings after the configured post-event holding period and retries failed ticket emails.
+`vercel.json` schedules `/api/cron/settlement` daily at 03:00 UTC. This daily schedule is compatible with Vercel Hobby plan cron limits. The endpoint expires abandoned checkout reservations, releases organiser earnings after the configured post-event holding period and retries failed ticket emails.
 
-If your hosting plan does not support the configured cron frequency, schedule the same protected endpoint with another trusted scheduler.
+Because the Hobby plan only permits daily cron execution, reservation cleanup, settlement release and email retries may be delayed until the next scheduled run. If you require more frequent processing, upgrade to a Vercel plan that supports the required cron frequency or configure an external trusted scheduler to call the same endpoint. Always set `CRON_SECRET` in the deployment environment.
 
 ## Useful routes
 
