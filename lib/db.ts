@@ -1,1 +1,3 @@
-import "server-only";import {neon} from "@neondatabase/serverless";export function getSql(){const url=process.env.DATABASE_URL;return url?neon(url):null;}export async function checkDatabaseConnection(){const sql=getSql();if(!sql)return {configured:false as const};const rows=await sql.query("select current_database() as database_name, now() as connected_at");return {configured:true as const,...rows[0]};}
+import "server-only";import {neon} from "@neondatabase/serverless";
+export function getSql(){const url=process.env.DATABASE_URL;return url?neon(url):null;}
+export async function checkDatabaseConnection(){const sql=getSql();if(!sql)return {configured:false as const};const rows=await sql.query("select current_database() as database_name, now() as connected_at");const row=rows[0] as {database_name:string;connected_at:string};return {configured:true as const,database_name:row.database_name,connected_at:row.connected_at};}
