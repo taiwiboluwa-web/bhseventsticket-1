@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";import {checkDatabaseConnection} from "@/lib/db";
+export const dynamic="force-dynamic";
+export async function GET(){try{const result=await checkDatabaseConnection();if(!result.configured)return NextResponse.json({ok:false,configured:false,message:"DATABASE_URL is not configured"},{status:503});return NextResponse.json({ok:true,database:result.database_name,connectedAt:result.connected_at});}catch(error){console.error("Database health check failed",error);return NextResponse.json({ok:false,message:"Database connection failed"},{status:503});}}
