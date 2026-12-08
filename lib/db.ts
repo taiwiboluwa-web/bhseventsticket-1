@@ -1,15 +1,1 @@
-import { neon } from "@neondatabase/serverless";
-
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is not configured. Add your Neon pooled connection string.");
-}
-
-// Server-only Neon SQL client. Never import this module into a Client Component.
-export const sql = neon(databaseUrl);
-
-export async function checkDatabaseConnection() {
-  const rows = await sql`select current_database() as database_name, now() as connected_at`;
-  return rows[0];
-}
+import "server-only";import {neon} from "@neondatabase/serverless";export function getSql(){const url=process.env.DATABASE_URL;return url?neon(url):null;}export async function checkDatabaseConnection(){const sql=getSql();if(!sql)return {configured:false as const};const rows=await sql.query("select current_database() as database_name, now() as connected_at");return {configured:true as const,...rows[0]};}
